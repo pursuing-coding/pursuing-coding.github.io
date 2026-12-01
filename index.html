@@ -4,8 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Pursuing Coding 提供 C++、Java、Python、C#、JavaScript 和 SQL 的交互式编程课程。">
-  <meta name="theme-color" content="#f5f7f2">
+  <meta name="theme-color" id="theme-color" content="#f5f7f2">
   <title>Pursuing Coding</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("pursuing-coding.theme");
+        if (theme === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          var meta = document.getElementById("theme-color");
+          if (meta) meta.setAttribute("content", "#0c1118");
+        } else {
+          document.documentElement.dataset.theme = "light";
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -25,6 +40,19 @@
       font-family: var(--font-sans);
     }
 
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #0c1118;
+      --ink: #e8eef6;
+      --muted: #98a6b8;
+      --line: rgba(148, 163, 184, 0.16);
+      --panel: rgba(19, 26, 36, 0.88);
+      --blue: #5893ff;
+      --teal: #2cb59b;
+      --amber: #e29538;
+      --rose: #df5b6a;
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -40,7 +68,7 @@
       display: flex;
       flex-direction: column;
       color: var(--ink);
-      background: #f5f7f2;
+      background: var(--paper);
       overflow-x: hidden;
       font-family: var(--font-sans);
       font-synthesis: none;
@@ -58,7 +86,7 @@
       position: fixed;
       inset: 0;
       z-index: 0;
-      background: #f5f7f2;
+      background: var(--paper);
     }
 
     .page {
@@ -71,11 +99,18 @@
       padding-block: clamp(14px, 4svh, 38px);
     }
 
+    .portal-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: clamp(16px, 3vw, 32px) clamp(20px, 4vw, 52px) 0;
+    }
+
     .corner-brand {
       position: relative;
-      align-self: flex-start;
-      margin: clamp(16px, 3vw, 32px) clamp(20px, 4vw, 52px) 0;
-      z-index: 2;
       display: inline-flex;
       align-items: center;
       gap: 10px;
@@ -84,6 +119,53 @@
       font-size: 16px;
       font-weight: 560;
       letter-spacing: 0;
+    }
+
+    :root[data-theme="dark"] .corner-brand {
+      color: rgba(232, 238, 246, 0.9);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid rgba(21, 32, 43, 0.14);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      color: rgba(21, 32, 43, 0.86);
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: rgba(21, 32, 43, 0.28);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    :root[data-theme="dark"] .theme-toggle {
+      border-color: rgba(148, 163, 184, 0.24);
+      background: rgba(22, 30, 42, 0.82);
+      color: #dbe6f5;
+    }
+
+    :root[data-theme="dark"] .theme-toggle:hover {
+      border-color: rgba(148, 163, 184, 0.44);
+      background: rgba(30, 41, 56, 0.94);
+    }
+
+    .theme-toggle-icon {
+      font-size: 14px;
+      line-height: 1;
     }
 
     .corner-brand-mark {
@@ -327,6 +409,54 @@
       --accent: #4f56c4;
     }
 
+    :root[data-theme="dark"] .course-card {
+      border-color: rgba(148, 163, 184, 0.16);
+      background: linear-gradient(180deg, rgba(22, 30, 42, 0.92), rgba(16, 23, 33, 0.92));
+      box-shadow: 0 14px 32px rgba(2, 6, 14, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    :root[data-theme="dark"] .course-card::before {
+      opacity: 0.16;
+      background:
+        linear-gradient(135deg, var(--accent), transparent 46%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(226, 232, 240, 0.07) 0,
+          rgba(226, 232, 240, 0.07) 1px,
+          transparent 1px,
+          transparent 18px
+        );
+    }
+
+    :root[data-theme="dark"] .course-card:hover,
+    :root[data-theme="dark"] .course-card:focus-visible {
+      border-color: color-mix(in srgb, var(--accent), transparent 36%);
+      background: linear-gradient(180deg, rgba(26, 36, 50, 0.96), rgba(19, 27, 38, 0.96));
+      box-shadow: 0 18px 36px rgba(2, 6, 14, 0.56);
+    }
+
+    :root[data-theme="dark"] .course-card.javascript {
+      --accent: #3aa7b2;
+    }
+
+    :root[data-theme="dark"] .course-card.sql {
+      --accent: #7b82f2;
+    }
+
+    :root[data-theme="dark"] .external-mark {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    :root[data-theme="dark"] .course-body p {
+      color: #a7b5c6;
+    }
+
+    :root[data-theme="dark"] .tag {
+      border-color: color-mix(in srgb, var(--accent), transparent 56%);
+      background: rgba(148, 163, 184, 0.1);
+      color: #c7d3e3;
+    }
+
     .course-top,
     .course-body,
     .course-tags {
@@ -463,10 +593,16 @@
 <body>
   <canvas class="scene" id="scene" aria-hidden="true"></canvas>
 
-  <a class="corner-brand" href="./" aria-label="Pursuing Coding 首页">
-    <span class="corner-brand-mark">PC</span>
-    <span>Pursuing Coding</span>
-  </a>
+  <header class="portal-header">
+    <a class="corner-brand" href="./" aria-label="Pursuing Coding 首页">
+      <span class="corner-brand-mark">PC</span>
+      <span>Pursuing Coding</span>
+    </a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="切换暗色模式">
+      <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+      <span class="theme-toggle-label">暗色</span>
+    </button>
+  </header>
 
   <div class="page">
     <main class="hero">
@@ -487,7 +623,7 @@
               <p>从编译模型和类型系统入手，练习 STL、内存管理和现代 C++。</p>
             </div>
             <div class="course-tags" aria-label="C++ 课程标签">
-              <span class="tag">13 章</span>
+              <span class="tag">16 章</span>
               <span class="tag">代码练习</span>
               <span class="tag">在线运行</span>
             </div>
@@ -510,7 +646,7 @@
             <div class="course-tags" aria-label="Java 课程标签">
               <span class="tag">13 个阶段</span>
               <span class="tag">104 关</span>
-              <span class="tag">学习路径</span>
+              <span class="tag">浏览器运行</span>
             </div>
           </a>
 
@@ -528,7 +664,7 @@
             <div class="course-tags" aria-label="Python 课程标签">
               <span class="tag">33 章</span>
               <span class="tag">5 个阶段</span>
-              <span class="tag">在线运行</span>
+              <span class="tag">浏览器运行</span>
             </div>
           </a>
 
@@ -854,15 +990,15 @@
         "int main()",
         "std::vector",
         "class Main",
-        "public static",
+        "SELECT * FROM",
+        "async def",
         "template<T>",
-        "JVM",
-        "RAII",
-        "OOP",
-        "interface",
+        "Console.Write",
+        "JOIN ... ON",
+        "Array.map",
+        "smart_ptr",
         "lambda",
-        "STL",
-        "generics"
+        "RAII"
       ];
       var points = [];
       var width = 0;
@@ -916,13 +1052,14 @@
         }
         previousDraw = timestamp;
         var step = Math.min(elapsed, 50) / (1000 / 60);
+        var isDark = document.documentElement.dataset.theme === "dark";
         context.clearRect(0, 0, width, height);
-        context.fillStyle = "#f5f7f2";
+        context.fillStyle = isDark ? "#0c1118" : "#f5f7f2";
         context.fillRect(0, 0, width, height);
 
         context.save();
         context.globalAlpha = 0.38;
-        context.strokeStyle = "rgba(21, 32, 43, 0.08)";
+        context.strokeStyle = isDark ? "rgba(148, 163, 184, 0.09)" : "rgba(21, 32, 43, 0.08)";
         context.lineWidth = 1;
         var grid = 54;
         var offsetX = (pointer.x - width / 2) * 0.012;
@@ -953,14 +1090,16 @@
             if (point.y > height + 40) point.y = -40;
           }
 
-          var hue = ["39, 100, 216", "31, 143, 120", "179, 107, 22", "178, 58, 72"][point.tone];
-          context.fillStyle = "rgba(" + hue + ", 0.12)";
+          var hue = isDark
+            ? ["88, 147, 255", "44, 181, 155", "226, 149, 56", "223, 91, 106"][point.tone]
+            : ["39, 100, 216", "31, 143, 120", "179, 107, 22", "178, 58, 72"][point.tone];
+          context.fillStyle = "rgba(" + hue + ", " + (isDark ? 0.16 : 0.12) + ")";
           context.beginPath();
           context.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
           context.fill();
 
           context.font = "12px Consolas, 'Cascadia Code', monospace";
-          context.fillStyle = "rgba(" + hue + ", 0.18)";
+          context.fillStyle = "rgba(" + hue + ", " + (isDark ? 0.24 : 0.18) + ")";
           context.fillText(point.token, point.x + 10, point.y + 4);
 
           for (var j = i + 1; j < points.length; j += 1) {
@@ -969,7 +1108,9 @@
             var dy = point.y - other.y;
             var distance = Math.sqrt(dx * dx + dy * dy);
             if (distance < 150) {
-              context.strokeStyle = "rgba(21, 32, 43, " + (0.09 * (1 - distance / 150)) + ")";
+              context.strokeStyle = isDark
+                ? "rgba(148, 163, 184, " + (0.12 * (1 - distance / 150)) + ")"
+                : "rgba(21, 32, 43, " + (0.09 * (1 - distance / 150)) + ")";
               context.beginPath();
               context.moveTo(point.x, point.y);
               context.lineTo(other.x, other.y);
@@ -1010,6 +1151,70 @@
           requestDraw();
         }
       });
+
+      var themeButton = document.getElementById("theme-toggle");
+      var themeColorMeta = document.getElementById("theme-color");
+      var sharedThemeKey = "pursuing-coding.theme";
+      var courseThemeKeys = [
+        "cpp-learn.theme",
+        "python-learn.theme",
+        "java-path-theme",
+        "csharp-path.theme",
+        "pursuing-coding.sql-basics.v1.theme"
+      ];
+
+      function readTheme() {
+        try {
+          return localStorage.getItem(sharedThemeKey) === "dark" ? "dark" : "light";
+        } catch (e) {
+          return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        }
+      }
+
+      function applyTheme(theme, persist) {
+        var next = theme === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = next;
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute("content", next === "dark" ? "#0c1118" : "#f5f7f2");
+        }
+        if (themeButton) {
+          var isDark = next === "dark";
+          themeButton.setAttribute("aria-pressed", String(isDark));
+          themeButton.setAttribute("aria-label", isDark ? "切换亮色模式" : "切换暗色模式");
+          var iconNode = themeButton.querySelector(".theme-toggle-icon");
+          var labelNode = themeButton.querySelector(".theme-toggle-label");
+          if (iconNode) iconNode.textContent = isDark ? "☀" : "☾";
+          if (labelNode) labelNode.textContent = isDark ? "亮色" : "暗色";
+        }
+        if (persist) {
+          try {
+            localStorage.setItem(sharedThemeKey, next);
+            for (var k = 0; k < courseThemeKeys.length; k += 1) {
+              localStorage.setItem(courseThemeKeys[k], next);
+            }
+          } catch (e) {}
+        }
+        previousDraw = null;
+        draw(performance.now());
+      }
+
+      if (themeButton) {
+        themeButton.addEventListener("click", function () {
+          var current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+          applyTheme(current === "dark" ? "light" : "dark", true);
+        });
+      }
+
+      window.addEventListener("storage", function (event) {
+        if (event.key === null || event.key === sharedThemeKey || courseThemeKeys.indexOf(event.key) !== -1) {
+          var incoming = event.key && event.newValue === "dark" ? "dark"
+            : event.key && event.newValue === "light" ? "light"
+            : readTheme();
+          applyTheme(incoming, false);
+        }
+      });
+
+      applyTheme(readTheme(), false);
     }());
   </script>
 </body>

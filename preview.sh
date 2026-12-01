@@ -9,6 +9,9 @@ sql_course="$portal/../sql-learn"
 preview=$(mktemp -d)
 trap 'rm -rf "$preview"' EXIT
 ln -s "$portal/index.html" "$preview/"
+if [ -f "$portal/favicon.svg" ]; then
+  ln -s "$portal/favicon.svg" "$preview/"
+fi
 if [ -f "$sql_course/index.html" ]; then
   mkdir "$preview/sql-learn"
   for asset in "$sql_course/index.html" "$sql_course/favicon.svg" "$sql_course"/*.js "$sql_course"/*.css "$sql_course/vendor"; do
