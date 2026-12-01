@@ -186,7 +186,7 @@
       align-self: flex-end;
       z-index: 2;
       margin: 0 clamp(20px, 3vw, 36px) clamp(16px, 3vw, 30px);
-      color: #607080;
+      color: var(--muted);
       font-size: 12px;
       font-weight: 500;
       line-height: 1;
@@ -234,6 +234,11 @@
       border-color: var(--muted);
     }
 
+    :root[data-theme="dark"] .board-arrow:hover {
+      background: rgba(30, 41, 56, 0.96);
+      border-color: rgba(148, 163, 184, 0.42);
+    }
+
     .course-positions {
       display: flex;
       align-items: center;
@@ -263,6 +268,14 @@
     }
 
     .course-position[aria-current="true"] {
+      color: var(--ink);
+    }
+
+    :root[data-theme="dark"] .course-position {
+      color: rgba(148, 163, 184, 0.45);
+    }
+
+    :root[data-theme="dark"] .course-position[aria-current="true"] {
       color: var(--ink);
     }
 
