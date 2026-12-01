@@ -12,8 +12,11 @@
 - Java 学习路径：<https://pursuing-coding.github.io/java-path/>
 - Python 在线实验室：<https://pursuing-coding.github.io/python-learn/>
 - C# 闯关学习：<https://pursuing-coding.github.io/c-sharp-learn/>
+- [SQL 在线实验室](https://pursuing-coding.github.io/sql-learn/) — 32 节从零到精通 SQLite 实战练习（涵盖查询、函数、联表、CTE、窗口函数、DML/DDL、事务与索引优化），内置自由演练场与本地 CSV 导入。
 
 每张课程卡片直接链接到对应的学习工具。
+
+本地预览时，将 `sql-learn/` 等同级课程目录放在大厅仓库旁。在大厅仓库运行 `sh preview.sh`，即可从 [本地大厅](http://127.0.0.1:49381/) 进入已放在同级目录的课程。
 
 ## 发布配置
 
