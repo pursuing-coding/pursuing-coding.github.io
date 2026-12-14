@@ -325,7 +325,26 @@
       border-color: color-mix(in srgb, var(--accent), transparent 83%);
       background: #fff;
       cursor: grab;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: none;
       will-change: transform, opacity;
+    }
+
+    .is-carousel .course-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: #e9eef5;
+      opacity: var(--veil, 0);
+      pointer-events: none;
+      z-index: 2;
+      will-change: opacity;
+    }
+
+    :root[data-theme="dark"] .is-carousel .course-card::after {
+      background: #06090f;
     }
 
     .is-carousel .course-card.is-current {
@@ -783,20 +802,33 @@
       function render() {
         for (const [index, card] of cards.entries()) {
           const angle = (index - position) * turn;
+          const cos = Math.cos(angle);
           const side = Math.sin(angle);
-          const depth = (1 - Math.cos(angle)) / 2;
-          card.style.transform = `translate3d(${radius * side}px, ${8 * depth}px, ${-210 * depth}px)
-            rotateY(${22 * side}deg) scale(${1 - 0.25 * depth})`;
-          card.style.opacity = 1 - 0.48 * depth;
-          card.style.setProperty("--front", Math.max(0, Math.cos(angle)) ** 3);
-          card.style.zIndex = Math.round(100 * (1 - depth));
-          card.style.pointerEvents = depth > 0.84 ? "none" : "";
+          const depth = (1 - cos) / 2;
+          // Smooth harmonic outward peel clears the facing edges right at the midpoint z-index handoff.
+          const swingX = radius * (side + 0.16 * Math.sin(2 * angle));
+          const liftY = 10 * depth;
+          const depthZ = -220 * depth;
+          const tiltY = 16 * side;
+          const scale = 1 - 0.22 * depth - 0.045 * side * side;
+          const vis = clamp(1 - depth / 0.78, 0, 1);
+          const opacity = vis * vis * (3 - 2 * vis);
+          const front = Math.max(0, cos) ** 2.4;
+          const veil = (1 - front) * 0.24;
+
+          card.style.transform = `translate3d(${swingX.toFixed(2)}px, ${liftY.toFixed(2)}px, ${depthZ.toFixed(2)}px) rotateY(${tiltY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+          card.style.opacity = opacity.toFixed(4);
+          card.style.visibility = opacity < 0.01 ? "hidden" : "visible";
+          card.style.setProperty("--front", front.toFixed(4));
+          card.style.setProperty("--veil", veil.toFixed(4));
+          card.style.zIndex = Math.round(10000 * (1 - depth));
+          card.style.pointerEvents = depth > 0.52 ? "none" : "";
         }
       }
 
       function measure() {
         const width = cards[0].offsetWidth;
-        radius = width * 0.82;
+        radius = width * 0.78;
         stepWidth = Math.min(width * 0.78, 285);
         render();
       }
@@ -833,10 +865,10 @@
           // Input events can arrive between refreshes. Follow the latest position once per frame.
           const gap = input.position - position;
           needsFrame = Math.abs(gap) > 0.0005;
-          position = needsFrame ? position - gap * Math.expm1(-elapsed / 0.013) : input.position;
+          position = needsFrame ? position - gap * Math.expm1(-elapsed / 0.018) : input.position;
         } else {
-          const decay = 11;
-          const frequency = 8.3;
+          const decay = 8.6;
+          const frequency = 5.6;
           const offset = position - target;
           const slope = (velocity + decay * offset) / frequency;
           const phase = frequency * elapsed;
@@ -846,7 +878,7 @@
           const wave = offset * cos + slope * sin;
           position = target + envelope * wave;
           velocity = envelope * (frequency * (slope * cos - offset * sin) - decay * wave);
-          needsFrame = Math.abs(position - target) > 0.0005 || Math.abs(velocity) > 0.008;
+          needsFrame = Math.abs(position - target) > 0.0004 || Math.abs(velocity) > 0.006;
           if (!needsFrame) {
             position = target = wrap(target);
             velocity = 0;
