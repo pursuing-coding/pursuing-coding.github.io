@@ -767,6 +767,7 @@
       let moving = false;
       let wheelTimer = 0;
       let wheel = null;
+      let wheelTail = null;
       let drag = null;
       let suppressClick = false;
 
@@ -787,7 +788,8 @@
           const side = Math.sin(angle);
           const depth = (1 - cos) / 2;
           const front = Math.max(0, cos);
-          const handoff = 0.13 * Math.sin(3 * angle) * front * front;
+          const s3 = Math.sin(3 * angle);
+          const handoff = 0.26 * side * s3 * s3 * front * front;
           card.style.transform = `translate3d(${radius * (side + handoff)}px, ${8 * depth}px, ${-210 * depth}px)
             rotateY(${22 * side}deg) scale(${1 - 0.25 * depth})`;
           card.style.opacity = 1 - 0.48 * depth;
@@ -828,7 +830,7 @@
 
       function animate(now) {
         frame = 0;
-        const elapsed = Math.max(0, (now - frameTime) / 1000);
+        const elapsed = Math.min(0.05, Math.max(0, (now - frameTime) / 1000));
         const input = drag?.moved ? drag : wheel;
         let needsFrame;
 
@@ -838,8 +840,8 @@
           needsFrame = Math.abs(gap) > 0.0005;
           position = needsFrame ? position - gap * Math.expm1(-elapsed / 0.013) : input.position;
         } else {
-          const decay = 11;
-          const frequency = 8.3;
+          const decay = 20;
+          const frequency = 7.5;
           const offset = position - target;
           const slope = (velocity + decay * offset) / frequency;
           const phase = frequency * elapsed;
@@ -849,7 +851,7 @@
           const wave = offset * cos + slope * sin;
           position = target + envelope * wave;
           velocity = envelope * (frequency * (slope * cos - offset * sin) - decay * wave);
-          needsFrame = Math.abs(position - target) > 0.0005 || Math.abs(velocity) > 0.008;
+          needsFrame = Math.abs(position - target) > 0.002 || Math.abs(velocity) > 0.03;
           if (!needsFrame) {
             position = target = wrap(target);
             velocity = 0;
@@ -931,14 +933,50 @@
             (!wheel && Math.abs(deltaX) < Math.max(1, Math.abs(deltaY)))) return;
         event.preventDefault();
         const now = performance.now();
-        if (!wheel) {
-          wheel = { start: position, position, speed: 0, time: now - 16 };
-          velocity = 0;
-        }
         const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stepWidth : 1;
+        const mag = Math.abs(deltaX * unit);
+        const dir = Math.sign(deltaX);
+
+        // Ignore decaying macOS trackpad inertia tail right after a flick has already snapped.
+        if (wheelTail) {
+          const sameDir = dir === wheelTail.dir;
+          const stillDecaying = mag <= wheelTail.lastMag + 2 && now - wheelTail.time < 220;
+          if (sameDir && stillDecaying) {
+            wheelTail.lastMag = mag;
+            wheelTail.time = now;
+            return;
+          }
+          wheelTail = null;
+        }
+
+        if (!wheel) {
+          wheel = { start: position, position, speed: 0, time: now - 16, peak: mag, dir, decelCount: 0, lastMag: mag };
+          velocity = 0;
+        } else {
+          if (dir !== wheel.dir) {
+            wheel.peak = mag;
+            wheel.dir = dir;
+            wheel.decelCount = 0;
+          } else if (mag > wheel.peak) {
+            wheel.peak = mag;
+            wheel.decelCount = 0;
+          } else if (mag < wheel.lastMag) {
+            wheel.decelCount += 1;
+          }
+          wheel.lastMag = mag;
+        }
+
         followGesture(wheel, wheel.position + clamp(deltaX * unit / stepWidth, -1, 1), now);
+
+        // Release immediately once a trackpad flick enters its decaying inertia tail.
+        if (wheel.peak >= 14 && wheel.decelCount >= 2 && mag <= Math.max(5, wheel.peak * 0.25)) {
+          wheelTail = { dir: wheel.dir, lastMag: mag, time: now };
+          releaseGesture(wheel, true);
+          return;
+        }
+
         clearTimeout(wheelTimer);
-        wheelTimer = setTimeout(() => releaseGesture(wheel, true), 80);
+        wheelTimer = setTimeout(() => releaseGesture(wheel, true), 45);
       }, { passive: false });
 
       rail.addEventListener("pointerdown", event => {
