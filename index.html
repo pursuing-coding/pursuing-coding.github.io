@@ -787,13 +787,11 @@
           const cos = Math.cos(angle);
           const side = Math.sin(angle);
           const depth = (1 - cos) / 2;
-          const front = Math.max(0, cos);
-          const s3 = Math.sin(3 * angle);
-          const handoff = 0.26 * side * s3 * s3 * front * front;
+          const handoff = 0.2 * Math.sin(2 * angle);
           card.style.transform = `translate3d(${radius * (side + handoff)}px, ${8 * depth}px, ${-210 * depth}px)
             rotateY(${22 * side}deg) scale(${1 - 0.25 * depth})`;
           card.style.opacity = 1 - 0.48 * depth;
-          card.style.setProperty("--front", front ** 3);
+          card.style.setProperty("--front", Math.max(0, cos) ** 3);
           card.style.zIndex = Math.round(10000 * (1 - depth));
           card.style.pointerEvents = depth > 0.84 ? "none" : "";
         }
@@ -801,7 +799,7 @@
 
       function measure() {
         const width = cards[0].offsetWidth;
-        radius = width * 0.82;
+        radius = width * 0.73;
         stepWidth = Math.min(width * 0.78, 285);
         render();
       }
@@ -840,8 +838,8 @@
           needsFrame = Math.abs(gap) > 0.0005;
           position = needsFrame ? position - gap * Math.expm1(-elapsed / 0.013) : input.position;
         } else {
-          const decay = 20;
-          const frequency = 7.5;
+          const decay = 19;
+          const frequency = 7.6;
           const offset = position - target;
           const slope = (velocity + decay * offset) / frequency;
           const phase = frequency * elapsed;
@@ -866,6 +864,7 @@
       function clearWheel() {
         clearTimeout(wheelTimer);
         wheel = null;
+        wheelTail = null;
       }
 
       function goTo(next, impulse = velocity) {
@@ -937,12 +936,16 @@
         const mag = Math.abs(deltaX * unit);
         const dir = Math.sign(deltaX);
 
-        // Ignore decaying macOS trackpad inertia tail right after a flick has already snapped.
+        // Ignore decaying macOS trackpad inertia tail after a flick has already been handed off.
         if (wheelTail) {
+          const dt = now - wheelTail.time;
+          const tailSpeed = (mag / stepWidth) * 1000 / Math.max(8, dt);
           const sameDir = dir === wheelTail.dir;
-          const stillDecaying = mag <= wheelTail.lastMag + 2 && now - wheelTail.time < 220;
-          if (sameDir && stillDecaying) {
-            wheelTail.lastMag = mag;
+          const isTinyTail = mag <= 2 && dt < 160;
+          const stillDecaying = dt < 150 && mag <= wheelTail.mag + 1.5 && tailSpeed <= wheelTail.speed * 1.35 + 0.6;
+          if (sameDir && (isTinyTail || stillDecaying)) {
+            wheelTail.mag = Math.min(wheelTail.mag, mag);
+            wheelTail.speed = Math.min(wheelTail.speed, tailSpeed);
             wheelTail.time = now;
             return;
           }
@@ -950,33 +953,41 @@
         }
 
         if (!wheel) {
-          wheel = { start: position, position, speed: 0, time: now - 16, peak: mag, dir, decelCount: 0, lastMag: mag };
+          wheel = { start: position, position, speed: 0, time: now - 16, peakSpeed: 0, lastSpeed: 0, dir, decelCount: 0 };
           velocity = 0;
-        } else {
-          if (dir !== wheel.dir) {
-            wheel.peak = mag;
-            wheel.dir = dir;
-            wheel.decelCount = 0;
-          } else if (mag > wheel.peak) {
-            wheel.peak = mag;
-            wheel.decelCount = 0;
-          } else if (mag < wheel.lastMag) {
-            wheel.decelCount += 1;
-          }
-          wheel.lastMag = mag;
         }
 
         followGesture(wheel, wheel.position + clamp(deltaX * unit / stepWidth, -1, 1), now);
 
-        // Release immediately once a trackpad flick enters its decaying inertia tail.
-        if (wheel.peak >= 14 && wheel.decelCount >= 2 && mag <= Math.max(5, wheel.peak * 0.25)) {
-          wheelTail = { dir: wheel.dir, lastMag: mag, time: now };
+        const absSpeed = Math.abs(wheel.speed);
+        if (dir !== wheel.dir) {
+          wheel.dir = dir;
+          wheel.peakSpeed = absSpeed;
+          wheel.lastSpeed = absSpeed;
+          wheel.decelCount = 0;
+        } else {
+          if (absSpeed >= wheel.peakSpeed) {
+            wheel.peakSpeed = absSpeed;
+            wheel.decelCount = 0;
+          } else if (absSpeed < wheel.lastSpeed - 0.02) {
+            wheel.decelCount += 1;
+          }
+          wheel.lastSpeed = absSpeed;
+        }
+
+        // Release as soon as a 60Hz or 120Hz trackpad flick enters its decaying inertia tail.
+        const travel = Math.abs(wheel.position - wheel.start);
+        if (wheel.peakSpeed >= 0.75 && wheel.decelCount >= 3 &&
+            absSpeed <= wheel.peakSpeed * 0.48 &&
+            (travel >= 0.22 || absSpeed <= 0.35)) {
+          const nextTail = { dir: wheel.dir, speed: absSpeed, mag: Math.max(mag, 3), time: now };
           releaseGesture(wheel, true);
+          wheelTail = nextTail;
           return;
         }
 
         clearTimeout(wheelTimer);
-        wheelTimer = setTimeout(() => releaseGesture(wheel, true), 45);
+        wheelTimer = setTimeout(() => releaseGesture(wheel, true), 80);
       }, { passive: false });
 
       rail.addEventListener("pointerdown", event => {
