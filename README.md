@@ -14,6 +14,7 @@
 - C# 闯关学习：<https://pursuing-coding.github.io/c-sharp-learn/>
 - [JavaScript 放映室](https://pursuing-coding.github.io/javascript-studio/) — 从改第一行文字到独立写出票夹，完成 12 场即可下载售票窗口，再从空目录做入场计数器。另有一份可选的交班小结委托。
 - [SQL 在线实验室](https://pursuing-coding.github.io/sql-learn/) — 32 节从零到精通 SQLite 实战练习（涵盖查询、函数、联表、CTE、窗口函数、DML/DDL、事务与索引优化），内置自由演练场与本地 CSV 导入。
+- [Rust 锻造工坊](https://pursuing-coding.github.io/rust-forge/) — 28 章 Rust Edition 2024 交互式锻造工坊，内置 21 套内存与所有权动态图谱、6 道 Rustlings 修错挑战、官方 `rustc` + `#[test]` + `Clippy` 精锻与自由演练场。
 
 每张课程卡片直接链接到对应的学习工具。
 

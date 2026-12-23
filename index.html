@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Pursuing Coding 提供 C++、Java、Python、C#、JavaScript 和 SQL 的交互式编程课程。">
+  <meta name="description" content="Pursuing Coding 提供 C++、Java、Python、C#、JavaScript、SQL 和 Rust 的交互式编程课程。">
   <meta name="theme-color" id="theme-color" content="#f5f7f2">
   <title>Pursuing Coding</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -422,6 +422,10 @@
       --accent: #4f56c4;
     }
 
+    .course-card.rust {
+      --accent: #d9481f;
+    }
+
     :root[data-theme="dark"] .course-card {
       border-color: rgba(148, 163, 184, 0.16);
       background: linear-gradient(180deg, rgba(22, 30, 42, 0.92), rgba(16, 23, 33, 0.92));
@@ -454,6 +458,10 @@
 
     :root[data-theme="dark"] .course-card.sql {
       --accent: #7b82f2;
+    }
+
+    :root[data-theme="dark"] .course-card.rust {
+      --accent: #f97343;
     }
 
     :root[data-theme="dark"] .external-mark {
@@ -730,6 +738,23 @@
               <span class="tag">32 课</span>
               <span class="tag">SQLite</span>
               <span class="tag">自由演练场</span>
+            </div>
+          </a>
+          <a class="course-card rust" href="./rust-forge/" target="_blank" rel="noreferrer">
+            <div class="course-top">
+              <span class="language-badge">Rust</span>
+              <span class="external-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg>
+              </span>
+            </div>
+            <div class="course-body">
+              <h2>Rust 锻造工坊</h2>
+              <p>从所有权与借用入手，通过内存图谱、修错挑战与 Clippy 体检锻造现代 Rust。</p>
+            </div>
+            <div class="course-tags" aria-label="Rust 课程标签">
+              <span class="tag">28 章</span>
+              <span class="tag">所有权图谱</span>
+              <span class="tag">在线运行</span>
             </div>
           </a>
         </div>
@@ -1061,6 +1086,8 @@
         "Console.Write",
         "JOIN ... ON",
         "Array.map",
+        "Result<T, E>",
+        "fn main()",
         "smart_ptr",
         "lambda",
         "RAII"
